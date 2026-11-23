@@ -1,0 +1,16 @@
+[Unit]
+Description=FRE relay monitor logger (ESP32-S3 -> daily JSONL/CSV)
+After=network-online.target time-sync.target
+Wants=network-online.target
+# keep retrying forever (e.g. while the code folder is being updated)
+StartLimitIntervalSec=0
+
+[Service]
+User=@USER@
+WorkingDirectory=@DATA@
+ExecStart=@VENV@/bin/python @DIR@/logger/relay_logger.py --port @PORT@ --outdir @DATA@
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
