@@ -1,0 +1,4 @@
+# FRE-Relay-Monitor — relay capture only.
+# (Analysis deps — matplotlib, etc. — moved to the FRE-Analysis repo.)
+pyserial>=3.5      # logger/relay_logger.py : read the ESP32 serial port
+pymongo>=4.6       # logger/upload_to_mongo.py : optional upload to MongoDB Atlas
