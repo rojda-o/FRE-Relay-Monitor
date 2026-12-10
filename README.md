@@ -3,13 +3,11 @@
 Records **when the radio ripple-control receiver (FRE) actually switches its
 relays**, with UTC timestamps, so relay actions can be matched against the
 telegrams decoded by the SDR platform
-([`FRE-Detection-Mitigation`](../FRE-Detection-Mitigation)).
+([`FRE-Detection-Mitigation`](https://github.com/tarikbilla/FRE-Detection-Mitigation)).
 
 Part of Ripple-Control-Paper (RRCR, CYSECDIGITAL-Lab, THM). This is the
 **ground-truth channel**: the SDR tells us what was broadcast, this tells us what
 the receiver did about it. Receive-only, nothing is ever sent to the FRE.
-
-Owner: Rojda Özevli
 
 ```
 FRE K1..K4 relay contacts
@@ -52,7 +50,7 @@ Funkrundsteuerempfänger"* (Stand 18. Mai 2012, p. 2):
 
 | Relay | Meaning | Active position | Screws (a / c / b) |
 |---|---|---|---|
-| K1 | 100 % feed-in allowed | `a` (or `b` if K2–K4 also `b`) | 3 / 4 / 5 |
+| K1 | 100 % feed-in allowed | `a` | 3 / 4 / 5 |
 | K2 | max. 60 % | `a` | 6 / 7 / 8 |
 | K3 | max. 30 % | `a` | 9 / 10 / 11 |
 | K4 | 0 % (no feed-in) | `a` | 12 / 13 / 14 |
@@ -63,8 +61,7 @@ Funkrundsteuerempfänger"* (Stand 18. Mai 2012, p. 2):
   (up to 100 ms) both or no contacts may be closed for a moment.
 
 **What position `a` vs `b` means** (Syna manual + grid-operator FRE docs, and
-**confirmed on our own unit** during the manufacturer's remote switching session,
-26–27 Nov 2026):
+**confirmed on our own unit**, 26–27 Nov 2026):
 
 - **`b` = OFF / rest / de-energized.** Confirmed directly: when the unit arrived
   unpowered, all four relays sat at `b`.
@@ -80,14 +77,12 @@ a fan — only one is "on" at a time):
 | K2 | 60 % |
 | K3 | 30 % |
 | K4 | 0 % |
-| (all four at `b`) | 100 % (fallback) |
 
 So one relay alone doesn't tell you the level: e.g. **K1 going `a`→`b`** means
 "100 % handed off" — look at which other relay went to `a` at the same moment to
-know the new level, or if all stay `b` it's still 100 %.
+know the new level.
 
-The relay→level mapping above (K1=100 … K4=0) was **verified on our unit** against
-the manufacturer's remote commands on 26–27 Nov 2026. One caveat remains: the
+The relay→level mapping above (K1=100 … K4=0) was **verified on our unit** on 26–27 Nov 2026. One caveat remains: the
 single-relay `level_pct` is ambiguous whenever **more than one relay reads `a` at
 the same moment** — during a switchover, or when an "EIN" command latches a relay
 on — so always read the level from the full `K1..K4` snapshot, not from one event.
@@ -162,6 +157,9 @@ The data and the Python environment live **outside** the code folder:
 | Data | `~/FRE-Relay-Data/` |
 | Python environment | `~/.venvs/fre-relay-monitor/` |
 
+(These `~/Desktop/...` and `~/...` paths are how it was set up on our Pi — adjust
+for a different machine.)
+
 So the code folder can be replaced, re-copied or deleted without losing data.
 To update: put the new code folder in place (copy, scp or unzip, any way), then
 run `bash deploy/install.sh <port>` again. It only updates and restarts; data
@@ -211,8 +209,8 @@ Record types:
 > **Note on `other` records:** the ESP's power-on prints (`ESP-ROM:…`,
 > `SPIWP:0xee`, `mode:DIO`) are parsed as `type:"other"` and **kept in the daily
 > files** so gaps stay explainable — but they are **not relay measurements** and
-> should not reach `relay_events`. The uploader (and the platform) skip `"other"`
-> on upload. See the change-request note to the platform.
+> should not reach `relay_events`. Both the uploader here and the platform skip
+> `"other"` on upload, so the ESP boot noise never enters the dataset.
 
 **Reading switchover timing:** a real command shows up as two `event` records,
 for example `K1 → b` then `K3 → a`. Use the `esp_ms` difference (1 ms resolution,
@@ -267,6 +265,11 @@ cd ~/Desktop/FRE-Relay-Monitor
 ```
 
 The local files stay the source of truth.
+
+> **Where the relay ground-truth for the paper lives:** the live data is in Atlas
+> (`fre_dataset_v3.relay_events`). The dataset exports used for the paper — v1, v2
+> and v3 (through 9 Dec 2026) — were downloaded and archived in the project's
+> Hessenbox.
 
 ## Robustness
 
